@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Pomodoro Timer</title>
+
+<link rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap">
+
+<style>
+  body {
+    background: rgba(255,255,255,0);
+    color: #ffffff;
+    font-family: "M PLUS Rounded 1c", sans-serif;
+    text-align: center;
+    padding-top: 20px;
+  }
+
+  #modeLabel {
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+  }
+
+  #timer {
+    font-size: 5.5rem;
+    font-weight: 700;
+    color: #FF9EBB;
+    text-shadow: 0 0 8px rgba(255,158,187,0.7);
+    margin-bottom: 10px;
+  }
+
+  .buttons { margin-top: 10px; }
+
+  button {
+    font-size: 1.1rem;
+    margin: 5px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: none;
+    background: #8B5CF6;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  button:nth-child(2) { background: #EC4899; }
+  button:nth-child(3) { background: #6B7280; }
+
+  button:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<div id="modeLabel">作業時間</div>
+<div id="timer">25:00</div>
+
+<div class="buttons">
+  <button onclick="startPomodoro()">▶ スタート</button>
+  <button onclick="pausePomodoro()">⏸ 一時停止</button>
+  <button onclick="resetPomodoro()">🔄 リセット</button>
+</div>
+
+<script>
+let mode = "work";  
+let timeLeft = 25 * 60;
+let timerId = null;
+
+function updateDisplay(){
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  document.getElementById("timer").textContent = `${m}:${s}`;
+}
+
+function updateModeLabel(){
+  document.getElementById("modeLabel").textContent =
+    mode === "work" ? "作業時間" : "休憩時間";
+}
+
+function tick(){
+  timeLeft--;
+  updateDisplay();
+
+  if(timeLeft <= 0){
+    if(mode === "work"){
+      mode = "break";
+      timeLeft = 5 * 60;
+    } else {
+      mode = "work";
+      timeLeft = 25 * 60;
+    }
+    updateModeLabel();
+    updateDisplay();
+  }
+}
+
+function startPomodoro(){
+  if(timerId) return;
+  timerId = setInterval(tick, 1000);
+}
+
+function pausePomodoro(){
+  clearInterval(timerId);
+  timerId = null;
+}
+
+function resetPomodoro(){
+  clearInterval(timerId);
+  timerId = null;
+  mode = "work";
+  timeLeft = 25 * 60;
+  updateModeLabel();
+  updateDisplay();
+}
+
+updateDisplay();
+updateModeLabel();
+</script>
+
+</body>
+</html>
